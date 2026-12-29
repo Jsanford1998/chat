@@ -1,0 +1,97 @@
+TODO:
+[1]fill database credentials in GitRepos\LLM_Toolbox\.env
+
+import os
+import pyodbc
+
+
+[2]Create database connection module: app/database/connection.py
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def get_connection():
+
+    server = os.getenv("SQL_SERVER")
+    database = os.getenv("SQL_DATABASE")
+    username = os.getenv("SQL_USERNAME")
+    password = os.getenv("SQL_PASSWORD")
+
+    connection_string = (
+        "DRIVER={ODBC Driver 18 for SQL Server};"
+        f"SERVER={server};"
+        f"DATABASE={database};"
+        f"UID={username};"
+        f"PWD={password};"
+        "Encrypt=yes;"
+        "TrustServerCertificate=no;"
+    )
+
+    return pyodbc.connect(connection_string)
+
+[3]Create the metadata repository: app/metadata/tool_repository.py
+
+from app.database.connection import get_connection
+
+
+def get_tools():
+
+    query = """
+        SELECT
+            ToolID,
+            ToolName,
+            Description,
+            ProcedureSchema,
+            ProcedureName
+        FROM dbo.mcp_Tool
+        WHERE IsEnabled = 1
+    """
+
+    with get_connection() as connection:
+
+        cursor = connection.cursor()
+        cursor.execute(query)
+
+        columns = [
+            column[0]
+            for column in cursor.description
+        ]
+
+        return [
+            dict(zip(columns, row))
+            for row in cursor.fetchall()
+        ]
+
+
+def get_tool_parameters(tool_id):
+
+    query = """
+        SELECT
+            ParameterName,
+            Description,
+            DataType,
+            IsRequired
+        FROM dbo.mcp_ToolParameter
+        WHERE ToolID = ?
+        ORDER BY ParameterID
+    """
+
+    with get_connection() as connection:
+
+        cursor = connection.cursor()
+
+        cursor.execute(query, tool_id)
+
+        columns = [
+            column[0]
+            for column in cursor.description
+        ]
+
+        return [
+            dict(zip(columns, row))
+            for row in cursor.fetchall()
+        ]
+
+[4]
