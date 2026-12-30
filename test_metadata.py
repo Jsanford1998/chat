@@ -19,5 +19,5 @@ for tool in tools:
     for parameter in parameters:
 
         print(
-            f"  Parameter: {parameter['ParameterName']}"
+            f"Parameter: {parameter['ParameterName']}"
         )

@@ -7,6 +7,9 @@
 .venv/
 venv/
 
+# Python jupyter notebooks
+*.ipynb
+
 # Python cache
 __pycache__/
 */__pycache__/

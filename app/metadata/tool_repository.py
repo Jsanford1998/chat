@@ -2,16 +2,7 @@ from app.database.connection import get_connection
 
 def get_tools():
     # Retrieve all tools from the database that are enabled.
-    query = """
-        SELECT
-            ID,
-            ToolName,
-            Description,
-            ProcedureSchema,
-            ProcedureName
-        FROM dbo.MCP_Tool
-        WHERE Enabled = 1
-    """
+    query = "EXEC [chat].[get_tools]"
     
     with get_connection() as connection:
         # Create a cursor to execute the query
@@ -33,16 +24,7 @@ def get_tools():
 # Retrieve the parameters for a specific tool based on its ToolID.
 def get_tool_parameters(tool_id):
 
-    query = """
-        SELECT
-            ParameterName,
-            Description,
-            DataType,
-            RequiredFlag
-        FROM dbo.MCP_ToolParameter
-        WHERE ID = ?
-        ORDER BY ID
-    """
+    query = "EXEC [chat].[get_tool_parameters] @ToolID = ?"
 
     with get_connection() as connection:
         # Create a cursor to execute the query
@@ -59,3 +41,10 @@ def get_tool_parameters(tool_id):
             dict(zip(columns, row))
             for row in cursor.fetchall()
         ]
+def get_tools_with_parameters():
+    # get all tools
+    tools = get_tools()
+    # attach tool parameter list
+    for tool in tools:
+        tool['Parameters'] = get_tool_parameters(tool['ID'])
+    return tools
